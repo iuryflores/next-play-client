@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/iuryflores/next-play-client/compare/v1.2.0...v1.3.0) (2026-12-30)
+
+
+### Features
+
+* oferece privacidade por amizade, favoritos sem limite e listas nos detalhes ([e104b2b](https://github.com/iuryflores/next-play-client/commit/e104b2be50a14e02303b53e41eae03030223dcb4))
+
 ## [1.2.0](https://github.com/iuryflores/next-play-client/compare/v1.1.0...v1.2.0) (2026-11-27)
 
 
