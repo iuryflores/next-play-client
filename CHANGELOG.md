@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/iuryflores/next-play-client/compare/v1.4.0...v1.5.0) (2026-12-30)
+
+
+### Features
+
+* adiciona recomendações, surpresa, escolha em grupo e atalho para o perfil social ([d8dec89](https://github.com/iuryflores/next-play-client/commit/d8dec89b524dabe04e1047682724665b99b71a02))
+
 ## [1.4.0](https://github.com/iuryflores/next-play-client/compare/v1.3.0...v1.4.0) (2026-12-30)
 
 
