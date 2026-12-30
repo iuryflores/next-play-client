@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/iuryflores/next-play-client/compare/v1.5.0...v1.6.0) (2026-12-30)
+
+
+### Features
+
+* mostra todos os amigos e permite pedir e responder comparações pelo sino ([e15dbc7](https://github.com/iuryflores/next-play-client/commit/e15dbc79a997797ebb5ff9003b9ecbc9e609807d))
+
 ## [1.5.0](https://github.com/iuryflores/next-play-client/compare/v1.4.0...v1.5.0) (2026-12-30)
 
 
