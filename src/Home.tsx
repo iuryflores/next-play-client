@@ -1028,6 +1028,12 @@ function Home({
               </NavigationHint>
               <UserLevelBadge />
               <NotificationBell
+                onList={(id) => {
+                  // Mantém o destino na URL para recarregar a lista diretamente.
+                  setDetailId(null);
+                  setView('lists');
+                  setRouteField('listId', id);
+                }}
                 onTitle={(id) => {
                   setView('all');
                   setDetailId(id);

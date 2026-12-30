@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   Bell,
+  ListVideo,
   CheckCheck,
   RefreshCw,
   Trophy,
@@ -21,7 +22,12 @@ import './notification-center.css';
 
 type Notice = {
   id: string;
-  kind: 'achievement' | 'friend-request' | 'comment-reply' | 'friend-activity';
+  kind:
+    | 'achievement'
+    | 'friend-request'
+    | 'comment-reply'
+    | 'friend-activity'
+    | 'list-shared';
   createdAt: string;
   readAt: string | null;
   achievement: {
@@ -39,6 +45,12 @@ type Notice = {
     itemId: string | null;
     parentCommentId: string | null;
     excerpt: string;
+  } | null;
+  sharedList: {
+    available: boolean;
+    name: string;
+    title: string;
+    listId: string | null;
   } | null;
   friendActivity: {
     available: boolean;
@@ -81,11 +93,13 @@ export default function NotificationBell({
   onExpired,
   onAchievements,
   onComment,
+  onList,
   onTitle,
 }: {
   onExpired: () => void;
   onAchievements: () => void;
   onComment: (itemId: string, commentId: string) => void;
+  onList: (listId: string) => void;
   onTitle: (itemId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -312,6 +326,8 @@ export default function NotificationBell({
               <div className="notification-symbol" aria-hidden="true">
                 {item.achievement ? (
                   <Trophy />
+                ) : item.sharedList ? (
+                  <ListVideo />
                 ) : item.friendActivity ? (
                   <Users />
                 ) : item.commentReply ? (
@@ -331,7 +347,9 @@ export default function NotificationBell({
                         ? 'Resposta ao seu comentário'
                         : item.kind === 'friend-activity'
                           ? 'Atividade de amigo'
-                          : 'Convite de amizade',
+                          : item.kind === 'list-shared'
+                            ? 'Lista compartilhada'
+                            : 'Convite de amizade',
                   )}
                   {!item.readAt && (
                     <span className="notification-unread">
@@ -350,7 +368,11 @@ export default function NotificationBell({
                         ? item.friendActivity.available
                           ? item.friendActivity.title
                           : t('Atividade indisponível')
-                        : item.friendRequest?.name}
+                        : item.sharedList
+                          ? item.sharedList.available
+                            ? item.sharedList.title
+                            : t('Lista indisponível')
+                          : item.friendRequest?.name}
                 </strong>
                 {item.achievement && (
                   <>
@@ -414,6 +436,14 @@ export default function NotificationBell({
                       : t('Esta atividade não está mais disponível.')}
                   </p>
                 )}
+                {item.sharedList?.available && (
+                  <p>
+                    {t(
+                      '{0} compartilhou uma lista com os amigos.',
+                      item.sharedList.name,
+                    )}
+                  </p>
+                )}
                 <time dateTime={item.createdAt}>
                   {new Date(item.createdAt).toLocaleString(language, {
                     dateStyle: 'short',
@@ -454,6 +484,22 @@ export default function NotificationBell({
                       }}
                     >
                       {t('Ver conversa')}
+                    </Button>
+                  )}
+                  {item.sharedList?.available && item.sharedList.listId && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => {
+                        if (!item.readAt)
+                          void act(`/notifications/${item.id}/read`, 'PATCH');
+                        opened.current = false;
+                        setOpen(false);
+                        onList(item.sharedList!.listId!);
+                      }}
+                    >
+                      {t('Ver lista')}
                     </Button>
                   )}
                   {item.friendActivity?.available && (

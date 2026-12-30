@@ -123,6 +123,10 @@ Favoritos em destaque|Featured favorites|Favoritos destacados
 Nenhum favorito em destaque.|No featured favorites.|No hay favoritos destacados.
 Ver mais títulos|View more titles|Ver más títulos
 Conquistas, convites, respostas e atividades relacionadas ao seu Para depois.|Achievements, requests, replies and activities related to your backlog.|Logros, solicitudes, respuestas y actividades relacionadas con tu lista pendiente.
+Lista compartilhada|Shared list|Lista compartida
+Lista indisponível|List unavailable|Lista no disponible
+{0} compartilhou uma lista com os amigos.|{0} shared a list with friends.|{0} compartió una lista con sus amigos.
+Ver lista|View list|Ver lista
 Atividade de amigo|Friend activity|Actividad de amigo
 Atividade indisponível|Activity unavailable|Actividad no disponible
 {0} registrou a conclusão deste título, que estava no seu Para depois.|{0} recorded completion of this title, which was on your backlog.|{0} registró la finalización de este título, que estaba en tu lista pendiente.
