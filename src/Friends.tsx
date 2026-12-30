@@ -1,3 +1,4 @@
+import ComparisonFriends from './ComparisonFriends';
 import './social.css';
 import { RefreshCw } from 'lucide-react';
 import PageLoading from './PageLoading';
@@ -110,6 +111,7 @@ export default function Friends({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState('');
+  const [comparisonsOpen, setComparisonsOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [revision, setRevision] = useState(0);
   const [visitId] = useState(() => crypto.randomUUID());
@@ -201,6 +203,13 @@ export default function Friends({
         {error}
       </output>
       <div className="friends-social-actions">
+        <Button
+          variant={comparisonsOpen ? 'default' : 'outline'}
+          aria-expanded={comparisonsOpen}
+          onClick={() => setComparisonsOpen((v) => !v)}
+        >
+          {t('Comparar gostos')}
+        </Button>
         <Button variant="outline" onClick={onCommunity}>
           {t('Comunidade')}
         </Button>
@@ -216,6 +225,12 @@ export default function Friends({
           </Button>
         )}
       </div>
+      {comparisonsOpen && (
+        <ComparisonFriends
+          key={data?.connections.map((link) => link.id + link.status).join(',')}
+          onExpired={onExpired}
+        />
+      )}
       {!data && !error && <PageLoading label={t('Carregando amigos…')} />}
       {data && (
         <>

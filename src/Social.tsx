@@ -1,3 +1,4 @@
+import ComparisonFriends from './ComparisonFriends';
 import { useEffect, useEffectEvent, useState, type SubmitEvent } from 'react';
 import {
   ArrowUp,
@@ -185,13 +186,6 @@ export default function Social({
     { id: string; name: string; isCritic: boolean }[]
   >([]);
   const [peopleQuery, setPeopleQuery] = useState('');
-  const [comparison, setComparison] = useState<{
-    compatibility: number | null;
-    commonTitles: number;
-    ratedInCommon: number;
-    ratingAgreement: number | null;
-    genreOverlap: number | null;
-  } | null>(null);
   const expired = useEffectEvent(onExpired);
   useEffect(() => {
     if (profileId) return;
@@ -325,7 +319,6 @@ export default function Social({
             size="icon"
             aria-label={t('Atualizar dados')}
             onClick={() => {
-              setComparison(null);
               setRevision((value) => value + 1);
             }}
             disabled={busy}
@@ -364,6 +357,11 @@ export default function Social({
                 <option value="private">{t('Privado · Somente eu')}</option>
               </NativeSelect>
             </label>
+            <p>
+              {t(
+                'As autorizações individuais continuam válidas mesmo com o perfil privado. Para revogar, acesse Amigos → Comparar gostos.',
+              )}
+            </p>
             <p>
               {t(
                 'A visibilidade do perfil também vale para links. Listas e atividades têm opções próprias.',
@@ -723,23 +721,14 @@ export default function Social({
                   {t(profile.following ? 'Deixar de seguir' : 'Seguir')}
                 </Button>
               )}
-              {settings?.shareComparison && profile.shareComparison && (
-                <Button
-                  disabled={busy}
-                  variant="outline"
-                  onClick={() =>
-                    void run(async () => {
-                      setComparison(null);
-                      setComparison(
-                        await request('/profiles/' + profile.id + '/compare'),
-                      );
-                    })
-                  }
-                >
-                  {t('Comparar gostos')}
-                </Button>
-              )}
             </div>
+          )}
+          {!profile.mine && (
+            <ComparisonFriends
+              key={'access' + revision}
+              only={profile.id}
+              onExpired={onExpired}
+            />
           )}
           {!profile.mine && (
             <Recommendations
@@ -764,33 +753,6 @@ export default function Social({
                 ? ' · ' + t('Segue você')
                 : ''}
           </p>
-          {comparison && (
-            <div className="social-settings" aria-live="polite">
-              <strong>
-                {comparison.compatibility == null
-                  ? t('Dados insuficientes para calcular a compatibilidade.')
-                  : t('{0}% de compatibilidade', comparison.compatibility)}
-              </strong>
-              <p>
-                {t(
-                  '{0} títulos em comum · {1} notas comparáveis · concordância {2} · gêneros em comum {3}',
-                  comparison.commonTitles,
-                  comparison.ratedInCommon,
-                  comparison.ratingAgreement == null
-                    ? '—'
-                    : comparison.ratingAgreement + '%',
-                  comparison.genreOverlap == null
-                    ? '—'
-                    : comparison.genreOverlap + '%',
-                )}
-              </p>
-              <p>
-                {t(
-                  'Notas em comum pesam 60% e gêneros, 40%. Quando só um dado existe, usamos apenas ele.',
-                )}
-              </p>
-            </div>
-          )}
           {profile.mine && !profile.published && (
             <p className="social-help">
               {t(

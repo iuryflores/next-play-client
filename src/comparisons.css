@@ -1,0 +1,80 @@
+.comparison-panel {
+  display: grid;
+  min-width: 0;
+  padding: 16px;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.pick-body .comparison-panel {
+  border: 0;
+  padding: 0;
+}
+.comparison-toolbar,
+.comparison-line,
+.comparison-buttons,
+.comparison-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.comparison-toolbar,
+.comparison-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.comparison-buttons {
+  flex-wrap: wrap;
+}
+.comparison-person {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.comparison-person input {
+  flex-shrink: 0;
+}
+.comparison-panel p,
+.comparison-panel small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.comparison-panel small.comparison-ready {
+  color: var(--primary);
+}
+.comparison-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 26rem;
+  overflow: auto;
+}
+.comparison-rows li {
+  padding: 12px 6px;
+  border-top: 1px solid var(--border);
+}
+.comparison-summary {
+  background: var(--surface-raised);
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.comparison-buttons button {
+  white-space: normal;
+  min-height: 34px;
+  height: auto;
+}
+@media (max-width: 560px) {
+  .comparison-panel {
+    padding: 12px;
+  }
+  .comparison-buttons {
+    width: 100%;
+  }
+  .comparison-buttons button {
+    flex: 1 1 auto;
+  }
+}

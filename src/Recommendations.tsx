@@ -1,3 +1,5 @@
+import ComparisonFriends from './ComparisonFriends';
+import { eligibleSelection } from './comparison-access';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Sparkles, Dices, Users, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -65,7 +67,7 @@ function Chooser({
 }: Props & { mode: Mode }) {
   const group = mode === 'group';
   const [kind, setKind] = useState<Category>(category || 'movie');
-  const [friends, setFriends] = useState<Friend[]>();
+  const [ready, setReady] = useState(false);
   const [selected, setSelected] = useState<string[]>(friend ? [friend.id] : []);
   const [genres, setGenres] = useState<{ id: number; name: string }[]>([]);
   const [genre, setGenre] = useState('');
@@ -85,32 +87,7 @@ function Chooser({
     onExpired,
   );
   const expired = useEffectEvent(onExpired);
-  useEffect(() => {
-    const controller = new AbortController();
-    if (group)
-      void fetch('/api/social/recommendations/friends', {
-        signal: AbortSignal.any([
-          controller.signal,
-          AbortSignal.timeout(15000),
-        ]),
-      })
-        .then(async (response) => {
-          if (response.status === 401) return expired();
-          if (!response.ok) throw Error();
-          const list: Friend[] = await response.json();
-          if (!controller.signal.aborted) setFriends(list);
-        })
-        .catch(() => {
-          if (!controller.signal.aborted)
-            setError(
-              t('Não foi possível carregar os amigos. Feche e abra novamente.'),
-            );
-        });
-    return () => {
-      controller.abort();
-      pending.current?.abort();
-    };
-  }, [group]);
+  useEffect(() => () => pending.current?.abort(), []);
   useEffect(() => {
     const controller = new AbortController();
     void fetch('/api/catalog/genres?kind=' + kind, {
@@ -127,11 +104,7 @@ function Chooser({
       });
     return () => controller.abort();
   }, [kind]);
-  const blocked =
-    group &&
-    (!friends ||
-      !selected.length ||
-      selected.some((id) => !friends.some((f) => f.id === id)));
+  const blocked = group && (!ready || !selected.length);
   async function choose(surprise: boolean) {
     if (busy || blocked) return;
     const controller = new AbortController();
@@ -191,46 +164,30 @@ function Chooser({
         disabled={busy}
         onChange={() => {
           setChoices(undefined);
-          if (!group || friends) setError('');
+          setError('');
         }}
       >
-        {group &&
-          (!friends ? (
-            !error && <output>{t('Carregando…')}</output>
-          ) : !friends.length ||
-            (friend && !friends.some((f) => f.id === friend.id)) ? (
-            <p>
-              {t(
-                'Para escolher juntos, confirmem a amizade, deixem os perfis visíveis entre vocês e ativem a comparação em Compartilhamento e favoritos.',
-              )}
-            </p>
-          ) : (
-            <>
-              <strong>{t('Com quem? Até 5 amigos')}</strong>
-              <div className="pick-friends">
-                {friends.map((f) => (
-                  <label key={f.id}>
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(f.id)}
-                      disabled={
-                        friend?.id === f.id ||
-                        (selected.length >= 5 && !selected.includes(f.id))
-                      }
-                      onChange={(e) =>
-                        setSelected(
-                          e.target.checked
-                            ? [...selected, f.id]
-                            : selected.filter((id) => id !== f.id),
-                        )
-                      }
-                    />
-                    {f.name}
-                  </label>
-                ))}
-              </div>
-            </>
-          ))}
+        {group && (
+          <ComparisonFriends
+            onExpired={onExpired}
+            selection={{
+              ids: selected,
+              toggle: (id) =>
+                setSelected((current) =>
+                  current.includes(id)
+                    ? current.filter((key) => key !== id)
+                    : [...current, id],
+                ),
+              loaded: (list) => {
+                // Atualizar ou revogar uma permissão invalida sugestões calculadas com o grupo anterior.
+                pending.current?.abort();
+                setChoices(undefined);
+                setSelected((current) => eligibleSelection(current, list));
+                setReady(true);
+              },
+            }}
+          />
+        )}
         <div className="pick-filters">
           {!category && (
             <label>

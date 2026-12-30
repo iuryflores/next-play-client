@@ -24,6 +24,7 @@ type Notice = {
   id: string;
   kind:
     | 'achievement'
+    | 'comparison-request'
     | 'friend-request'
     | 'comment-reply'
     | 'friend-activity'
@@ -57,6 +58,11 @@ type Notice = {
     name: string;
     title: string;
     itemId: string | null;
+  } | null;
+  comparisonRequest: {
+    id: string;
+    name: string;
+    status: 'pending' | 'accepted' | 'closed';
   } | null;
   friendRequest: {
     id: string;
@@ -172,6 +178,10 @@ export default function NotificationBell({
     setError('');
     try {
       await request(path, method);
+      if (path.startsWith('/social/comparisons/')) {
+        // A API já marca o pedido respondido como lido.
+        window.dispatchEvent(new Event('nextplay:comparisons-changed'));
+      }
       if (friendship) {
         // O convite pode ter sido resolvido em outra aba; a próxima consulta atualiza seu status.
         window.dispatchEvent(new Event('nextplay:friends-changed'));
@@ -328,7 +338,7 @@ export default function NotificationBell({
                   <Trophy />
                 ) : item.sharedList ? (
                   <ListVideo />
-                ) : item.friendActivity ? (
+                ) : item.friendActivity || item.comparisonRequest ? (
                   <Users />
                 ) : item.commentReply ? (
                   <MessageCircle />
@@ -349,7 +359,9 @@ export default function NotificationBell({
                           ? 'Atividade de amigo'
                           : item.kind === 'list-shared'
                             ? 'Lista compartilhada'
-                            : 'Convite de amizade',
+                            : item.kind === 'comparison-request'
+                              ? 'Pedido de comparação de gostos'
+                              : 'Convite de amizade',
                   )}
                   {!item.readAt && (
                     <span className="notification-unread">
@@ -372,7 +384,8 @@ export default function NotificationBell({
                           ? item.sharedList.available
                             ? item.sharedList.title
                             : t('Lista indisponível')
-                          : item.friendRequest?.name}
+                          : (item.comparisonRequest?.name ??
+                            item.friendRequest?.name)}
                 </strong>
                 {item.achievement && (
                   <>
@@ -395,6 +408,17 @@ export default function NotificationBell({
                       </details>
                     )}
                   </>
+                )}
+                {item.comparisonRequest && (
+                  <p>
+                    {t(
+                      item.comparisonRequest.status === 'pending'
+                        ? 'Aceitar libera a comparação e as sugestões entre vocês. O perfil e as notas individuais continuam protegidos.'
+                        : item.comparisonRequest.status === 'accepted'
+                          ? 'Autorização individual ativa'
+                          : 'Pedido encerrado',
+                    )}
+                  </p>
                 )}
                 {item.friendRequest && (
                   <p>
@@ -517,6 +541,39 @@ export default function NotificationBell({
                     >
                       {t('Ver título')}
                     </Button>
+                  )}
+                  {item.comparisonRequest?.status === 'pending' && (
+                    <>
+                      <Button
+                        size="sm"
+                        disabled={busy}
+                        onClick={() =>
+                          void act(
+                            '/social/comparisons/' +
+                              item.comparisonRequest!.id +
+                              '/accept',
+                            'POST',
+                          )
+                        }
+                      >
+                        {t('Aceitar')}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() =>
+                          void act(
+                            '/social/comparisons/' +
+                              item.comparisonRequest!.id +
+                              '/decline',
+                            'POST',
+                          )
+                        }
+                      >
+                        {t('Recusar')}
+                      </Button>
+                    </>
                   )}
                   {item.friendRequest?.status === 'pending' && (
                     <>

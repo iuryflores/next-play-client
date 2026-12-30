@@ -1,5 +1,24 @@
 // Portuguese source messages with English and Spanish equivalents.
 const rows = `
+Disponível|Available|Disponible
+Atualizar|Refresh|Actualizar
+Autorização individual ativa|Individual permission active|Permiso individual activo
+Comparação desativada pelo amigo|Comparison disabled by friend|Comparación desactivada por tu amigo
+Suas configurações exigem autorização individual|Your settings require individual permission|Tus ajustes requieren permiso individual
+Aguardando resposta|Awaiting response|Esperando respuesta
+Quer comparar gostos com você|Wants to compare tastes with you|Quiere comparar gustos contigo
+Pedido recusado|Request declined|Solicitud rechazada
+Permissão revogada|Permission revoked|Permiso revocado
+Pedido cancelado|Request cancelled|Solicitud cancelada
+Pedido encerrado. Aguarde 24 horas para solicitar novamente.|Request closed. Wait 24 hours before requesting again.|Solicitud cerrada. Espera 24 horas antes de volver a solicitar.
+Solicitar comparação de gostos|Request taste comparison|Solicitar comparación de gustos
+Revogar autorização|Revoke permission|Revocar permiso
+Nenhuma amizade confirmada.|No confirmed friendships.|No hay amistades confirmadas.
+Pedir e aceitar libera a comparação e as sugestões entre vocês, sem abrir o perfil nem mostrar notas individuais. Você pode revogar depois.|Requesting and accepting enables comparisons and joint picks without opening the profile or sharing individual ratings. You can revoke access later.|Solicitar y aceptar permite comparar y elegir juntos sin abrir el perfil ni mostrar notas individuales. Puedes revocar el acceso después.
+Pedido de comparação de gostos|Taste comparison request|Solicitud de comparación de gustos
+Aceitar libera a comparação e as sugestões entre vocês. O perfil e as notas individuais continuam protegidos.|Accepting enables comparisons and joint picks. Profile visibility and individual ratings stay protected.|Aceptar permite comparar y elegir juntos. El perfil y las notas individuales siguen protegidos.
+Pedido encerrado|Request closed|Solicitud cerrada
+As autorizações individuais continuam válidas mesmo com o perfil privado. Para revogar, acesse Amigos → Comparar gostos.|Individual permissions remain valid even with a private profile. Revoke them under Friends → Compare tastes.|Los permisos individuales siguen activos aunque el perfil sea privado. Revócalos en Amigos → Comparar gustos.
 Permitir comparação de gostos e recomendações em grupo com amigos|Allow taste comparison and group recommendations with friends|Permitir comparar gustos y recibir recomendaciones en grupo con amigos
 Dados insuficientes para calcular a compatibilidade.|Not enough data to calculate compatibility.|No hay suficientes datos para calcular la compatibilidad.
 {0}% de compatibilidade|{0}% match|{0}% de compatibilidad
