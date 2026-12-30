@@ -13,6 +13,7 @@ import ReleaseBadge from './ReleaseBadge';
 import Trailer from './Trailer';
 import RottenTomatoes from './RottenTomatoes';
 import { ShareTitleAction } from './SharedTitle';
+import AddToListAction from './AddToListAction';
 import FavoriteTitleAction from './FavoriteTitleAction';
 import WhereAvailable from './WhereAvailable';
 import MovieDirectors from './MovieDirectors';
@@ -175,6 +176,11 @@ export default function TitleDetails({
         <div className="details-title-icons">
           <FavoriteTitleAction
             key={item.id}
+            item={item}
+            onExpired={onExpired}
+          />
+          <AddToListAction
+            key={'list-' + item.id}
             item={item}
             onExpired={onExpired}
           />

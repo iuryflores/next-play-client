@@ -32,6 +32,7 @@ type FriendsData = {
     id: string;
     name: string;
     me: boolean;
+    profileAvailable?: boolean;
     avatar: string;
     connection: { id: string; status: string; incoming: boolean } | null;
     minutes: number;
@@ -301,6 +302,8 @@ export default function Friends({
                         <button
                           type="button"
                           className="friend-profile-heading friend-profile-link"
+                          // Durante a atualização da API, respostas antigas ainda permitem abrir o perfil.
+                          disabled={row.profileAvailable === false}
                           onClick={() => onProfile(row.id)}
                         >
                           <span className="friend-avatar" aria-hidden="true">
@@ -333,6 +336,9 @@ export default function Friends({
                               )}
                           </span>
                         </button>
+                        {row.profileAvailable === false && (
+                          <small>{t('Perfil privado')}</small>
+                        )}
                         {row.achievement && (
                           <div className="friend-achievement">
                             <span>

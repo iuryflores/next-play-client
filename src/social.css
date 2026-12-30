@@ -19,6 +19,12 @@
   border-radius: 12px;
   padding: 16px;
 }
+.profile-visibility {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  min-width: 0;
+}
 .social-settings summary {
   cursor: pointer;
   font-weight: 600;
@@ -51,12 +57,19 @@
   padding: 0;
   margin: 8px 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
-.social-favorite-picker > p {
-  grid-column: 1 / -1;
+.favorite-order {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.favorite-order span {
+  flex: 1;
+  overflow-wrap: anywhere;
 }
 .social-favorite-picker label {
   display: grid;
@@ -64,6 +77,8 @@
   font-size: 12px;
   min-width: 0;
 }
+.profile-visibility [data-slot="native-select-wrapper"],
+.social-favorite-picker [data-slot="native-select-wrapper"],
 .social-favorite-picker select {
   width: 100%;
   min-width: 0;
@@ -121,8 +136,12 @@
   cursor: pointer;
   text-align: left;
 }
+.friend-profile-link:disabled {
+  cursor: default;
+  opacity: 1;
+}
 .social-person-link:hover,
-.friend-profile-link:hover .friend-name {
+.friend-profile-link:enabled:hover .friend-name {
   text-decoration: underline;
 }
 .social-profile-header {
@@ -216,9 +235,6 @@ button.social-title {
   }
   .social-profile-header > button {
     width: 100%;
-  }
-  .social-favorite-picker {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 .social-text-field {

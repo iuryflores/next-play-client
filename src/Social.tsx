@@ -1,5 +1,8 @@
 import { useEffect, useEffectEvent, useState, type SubmitEvent } from 'react';
 import {
+  ArrowUp,
+  ArrowDown,
+  X,
   Users,
   Share2,
   ArrowLeft,
@@ -9,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
+import IconAction from './IconAction';
 import { ApiError } from './auth';
 import type { LibraryItem } from './library';
 import { categories } from './library';
@@ -19,6 +23,8 @@ import PageLoading from './PageLoading';
 import './social.css';
 import './lists.css';
 
+type ProfileVisibility = 'public' | 'friends' | 'private';
+
 type Settings = {
   shareFollowers: boolean;
   shareComparison: boolean;
@@ -28,7 +34,7 @@ type Settings = {
   favoriteActors: string[];
   favoriteDirectors: string[];
   favoriteAuthors: string[];
-  publicProfile: boolean;
+  profileVisibility: ProfileVisibility;
   shareActivity: boolean;
   backlogAlerts: boolean;
   favoriteIds: string[];
@@ -68,6 +74,7 @@ type Profile = {
   favoriteAuthors: string[];
   id: string;
   mine: boolean;
+  profileVisibility: ProfileVisibility;
   published: boolean;
   name: string;
   avatar: string;
@@ -197,6 +204,16 @@ export default function Social({
   const candidates = items
     .filter((item) => !item.archived)
     .sort((a, b) => a.title.localeCompare(b.title, language));
+  // Um só seletor evita repetir a biblioteca inteira para cada favorito.
+  const byId = new Map(candidates.map((item) => [item.id, item]));
+  const selected = new Set(settings?.favoriteIds);
+  function changeFavorite(index: number, direction: -1 | 0 | 1) {
+    if (!settings) return;
+    const favoriteIds = [...settings.favoriteIds];
+    const [id] = favoriteIds.splice(index, 1);
+    if (direction) favoriteIds.splice(index + direction, 0, id);
+    setSettings({ ...settings, favoriteIds });
+  }
   useEffect(() => {
     const controller = new AbortController();
     void Promise.all([
@@ -250,11 +267,11 @@ export default function Social({
     event.preventDefault();
     if (!settings) return;
     void run(async () => {
-      const favoriteIds = settings.favoriteIds.filter((id) =>
-        candidates.some((item) => item.id === id),
-      );
+      const favoriteIds = settings.favoriteIds.filter((id) => byId.has(id));
       const saved = await request<Settings>('/settings', {
         ...settings,
+        // O servidor ainda retorna o indicador antigo para clientes de versões anteriores.
+        publicProfile: undefined,
         favoriteIds,
         favoriteActors: [
           ...new Set(
@@ -320,6 +337,29 @@ export default function Social({
         <details className="social-settings" open={profileId === userId}>
           <summary>{t('Compartilhamento e favoritos')}</summary>
           <form onSubmit={save}>
+            <label className="profile-visibility">
+              {t('Quem pode ver meu perfil?')}
+              <NativeSelect
+                value={settings.profileVisibility}
+                onChange={(event) =>
+                  setSettings({
+                    ...settings,
+                    profileVisibility: event.target.value as ProfileVisibility,
+                  })
+                }
+              >
+                <option value="public">
+                  {t('Público · Todos os usuários do app')}
+                </option>
+                <option value="friends">{t('Apenas amigos')}</option>
+                <option value="private">{t('Privado · Somente eu')}</option>
+              </NativeSelect>
+            </label>
+            <p>
+              {t(
+                'A visibilidade do perfil também vale para links. Listas e atividades têm opções próprias.',
+              )}
+            </p>
             {(['shareFollowers', 'shareComparison', 'isCritic'] as const).map(
               (field) => (
                 <label className="social-check" key={field}>
@@ -382,35 +422,20 @@ export default function Social({
                 )}
                 <textarea
                   rows={3}
-                  maxLength={1009}
                   value={settings[field].join('\n')}
                   onChange={(event) =>
                     setSettings({
                       ...settings,
-                      [field]: event.target.value.split('\n').slice(0, 10),
+                      [field]: event.target.value.split('\n'),
                     })
                   }
                 />
                 <small>
-                  {t(
-                    'Até dez nomes, um por linha. Publicados apenas com o perfil.',
-                  )}
+                  {t('Um nome por linha, até 100 caracteres por nome.')}
                 </small>
               </label>
             ))}
-            <label className="social-check">
-              <input
-                type="checkbox"
-                checked={settings.publicProfile}
-                onChange={(event) =>
-                  setSettings({
-                    ...settings,
-                    publicProfile: event.target.checked,
-                  })
-                }
-              />
-              {t('Publicar meu perfil para usuários do app')}
-            </label>
+
             <p>
               {t(
                 'Compartilha apenas títulos concluídos e não arquivados e os favoritos escolhidos. Anotações e avaliações individuais continuam privadas.',
@@ -449,37 +474,60 @@ export default function Social({
             </label>
             <fieldset className="social-favorite-picker">
               <legend>{t('Meus favoritos')}</legend>
-              <p>
-                {t(
-                  'Escolha até dez títulos concluídos, na ordem que devem aparecer.',
-                )}
-              </p>
-              {Array.from({ length: 10 }, (_, index) => index).map((index) => (
-                <label key={index}>
-                  {t('Favorito {0}', index + 1)}
-                  <NativeSelect
-                    value={settings.favoriteIds[index] || ''}
-                    onChange={(event) => {
-                      const ids = [...settings.favoriteIds];
-                      ids[index] = event.target.value;
-                      setSettings({ ...settings, favoriteIds: ids });
-                    }}
-                  >
-                    <option value="">{t('Nenhum')}</option>
-                    {candidates.map((item) => (
-                      <option
-                        value={item.id}
-                        key={item.id}
-                        disabled={settings.favoriteIds.some(
-                          (id, pos) => id === item.id && pos !== index,
-                        )}
-                      >
+              <label>
+                {t('Adicionar aos favoritos do perfil')}
+                <NativeSelect
+                  value=""
+                  onChange={(event) => {
+                    const id = event.target.value;
+                    if (id && !selected.has(id))
+                      setSettings({
+                        ...settings,
+                        favoriteIds: [...settings.favoriteIds, id],
+                      });
+                  }}
+                >
+                  <option value="">{t('Escolha um título')}</option>
+                  {candidates
+                    .filter((item) => !selected.has(item.id))
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
                         {item.title} · {categories[item.kind]}
                       </option>
                     ))}
-                  </NativeSelect>
-                </label>
-              ))}
+                </NativeSelect>
+              </label>
+              {settings.favoriteIds.map((id, index) => {
+                const item = byId.get(id);
+                if (!item) return null;
+                return (
+                  <div className="favorite-order" key={id}>
+                    <span>
+                      {index + 1}. {item.title} · {categories[item.kind]}
+                    </span>
+                    <IconAction
+                      variant="ghost"
+                      label={t('Subir {0}', item.title)}
+                      icon={ArrowUp}
+                      disabled={!index}
+                      onClick={() => changeFavorite(index, -1)}
+                    />
+                    <IconAction
+                      variant="ghost"
+                      label={t('Descer {0}', item.title)}
+                      icon={ArrowDown}
+                      disabled={index === settings.favoriteIds.length - 1}
+                      onClick={() => changeFavorite(index, 1)}
+                    />
+                    <IconAction
+                      variant="ghost"
+                      label={t('Remover {0} dos favoritos', item.title)}
+                      icon={X}
+                      onClick={() => changeFavorite(index, 0)}
+                    />
+                  </div>
+                );
+              })}
             </fieldset>
             <Button type="submit" disabled={busy}>
               {t(busy ? 'Salvando…' : 'Salvar preferências sociais')}
@@ -631,7 +679,7 @@ export default function Social({
             </div>
             <Button
               variant="outline"
-              disabled={!profile.published}
+              disabled={profile.profileVisibility === 'private'}
               onClick={() =>
                 void run(async () => {
                   await navigator.clipboard.writeText(
@@ -647,23 +695,25 @@ export default function Social({
           </header>
           {!profile.mine && (
             <div className="list-actions">
-              <Button
-                disabled={busy}
-                variant="outline"
-                onClick={() =>
-                  void run(async () => {
-                    await request<{ following: boolean }>(
-                      '/profiles/' + profile.id + '/follow',
-                      { following: !profile.following },
-                    );
-                    setProfile(
-                      await request<Profile>('/profiles/' + profile.id),
-                    );
-                  })
-                }
-              >
-                {t(profile.following ? 'Deixar de seguir' : 'Seguir')}
-              </Button>
+              {(profile.published || profile.following) && (
+                <Button
+                  disabled={busy}
+                  variant="outline"
+                  onClick={() =>
+                    void run(async () => {
+                      await request<{ following: boolean }>(
+                        '/profiles/' + profile.id + '/follow',
+                        { following: !profile.following },
+                      );
+                      setProfile(
+                        await request<Profile>('/profiles/' + profile.id),
+                      );
+                    })
+                  }
+                >
+                  {t(profile.following ? 'Deixar de seguir' : 'Seguir')}
+                </Button>
+              )}
               {settings?.shareComparison && profile.shareComparison && (
                 <Button
                   disabled={busy}
@@ -708,7 +758,9 @@ export default function Social({
           {profile.mine && !profile.published && (
             <p className="social-help">
               {t(
-                'Pré-visualização privada. Publique o perfil nas opções acima para outras pessoas poderem abri-lo.',
+                profile.profileVisibility === 'friends'
+                  ? 'Apenas amigos confirmados podem abrir seu perfil.'
+                  : 'Seu perfil é privado. Só você pode vê-lo.',
               )}
             </p>
           )}

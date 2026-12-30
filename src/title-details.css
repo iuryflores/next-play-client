@@ -1143,3 +1143,30 @@
     max-height: 280px;
   }
 }
+
+.title-list-picker {
+  max-height: 85dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.title-list-picker form, .title-list-picker label {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.title-list-picker textarea {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+.title-list-picker .list-choice {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+  padding-block: 10px;
+}
+.title-list-picker .list-choice small {
+  display: block;
+  color: var(--muted-foreground);
+}

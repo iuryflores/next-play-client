@@ -692,6 +692,20 @@ Tempo total em séries: soma dos episódios assistidos, uma vez por episódio. F
 Tempo parcial: há episódios sem duração ou dados pendentes.|Partial time: some runtimes or episode data are missing.|Tiempo parcial: faltan duraciones o datos de episodios.
 Amizades e pedidos|Friends and requests|Amistades y solicitudes
 Adicione seu primeiro amigo para comparar o tempo assistido.|Add your first friend to compare watch time.|Añade tu primer amigo para comparar el tiempo visto.
+Quem pode ver meu perfil?|Who can view my profile?|¿Quién puede ver mi perfil?
+Público · Todos os usuários do app|Public · All app users|Público · Todos los usuarios de la aplicación
+Apenas amigos|Friends only|Solo amigos
+Privado · Somente eu|Private · Only me|Privado · Solo yo
+A visibilidade do perfil também vale para links. Listas e atividades têm opções próprias.|Profile visibility also applies to links. Lists and activities have separate settings.|La visibilidad del perfil también se aplica a los enlaces. Las listas y actividades tienen sus propios ajustes.
+Apenas amigos confirmados podem abrir seu perfil.|Only confirmed friends can open your profile.|Solo tus amigos confirmados pueden abrir tu perfil.
+Seu perfil é privado. Só você pode vê-lo.|Your profile is private. Only you can see it.|Tu perfil es privado. Solo tú puedes verlo.
+Adicionar à lista|Add to list|Añadir a la lista
+Nova lista|New list|Nueva lista
+Criar e adicionar|Create and add|Crear y añadir
+Título adicionado a “{0}”.|Title added to “{0}”.|Título añadido a «{0}».
+Este título já está na lista.|This title is already on the list.|Este título ya está en la lista.
+Lista cheia|List full|Lista llena
+Perfil privado|Private profile|Perfil privado
 Amizade confirmada|Friendship confirmed|Amistad confirmada
 Pedido recebido|Incoming request|Solicitud recibida
 Pedido enviado|Request sent|Solicitud enviada
@@ -1365,8 +1379,9 @@ Descartar rascunho e atualizar lista|Discard draft and refresh list|Descartar bo
 Bio|Bio|Biografía
 Preferências e gostos|Preferences and tastes|Preferencias y gustos
 Meus favoritos|My favorites|Mis favoritos
-Escolha até dez títulos concluídos, na ordem que devem aparecer.|Choose up to ten completed titles in display order.|Elige hasta diez títulos terminados en el orden deseado.
-Até dez nomes, um por linha. Publicados apenas com o perfil.|Up to ten names, one per line. Only published with your profile.|Hasta diez nombres, uno por línea. Solo se publican con el perfil.
+Escolha um título|Choose a title|Elige un título
+Remover {0} dos favoritos|Remove {0} from favorites|Quitar {0} de favoritos
+Um nome por linha, até 100 caracteres por nome.|One name per line, up to 100 characters each.|Un nombre por línea, hasta 100 caracteres por nombre.
 Atores favoritos|Favorite actors|Actores favoritos
 Diretores favoritos|Favorite directors|Directores favoritos
 Autores favoritos|Favorite authors|Autores favoritos
