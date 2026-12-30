@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/iuryflores/next-play-client/compare/v1.3.0...v1.4.0) (2026-12-30)
+
+
+### Features
+
+* abre listas compartilhadas pela central de notificações ([84165b4](https://github.com/iuryflores/next-play-client/commit/84165b479b4209effcdb153f941e4b654a0b1fe7))
+
 ## [1.3.0](https://github.com/iuryflores/next-play-client/compare/v1.2.0...v1.3.0) (2026-12-30)
 
 
