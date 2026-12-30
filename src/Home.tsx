@@ -24,7 +24,7 @@ import { language } from './i18n';
 import { t } from './i18n';
 import ReleaseBadge from './ReleaseBadge';
 import IconAction from './IconAction';
-import { Trash2, CircleAlert } from 'lucide-react';
+import { Trash2, CircleAlert, ContactRound } from 'lucide-react';
 import RecentWatched, {
   hasWatched,
   watchedTime,
@@ -1026,6 +1026,21 @@ function Home({
                   </span>
                 </button>
               </NavigationHint>
+              <IconAction
+                icon={ContactRound}
+                variant="ghost"
+                label={t('Meu perfil social')}
+                aria-current={
+                  view === 'social' && route.profileId === user.id
+                    ? 'page'
+                    : undefined
+                }
+                onClick={() => {
+                  setDetailId(null);
+                  setView('social');
+                  setRouteField('profileId', user.id);
+                }}
+              />
               <UserLevelBadge />
               <NotificationBell
                 onList={(id) => {
@@ -1186,6 +1201,8 @@ function Home({
             ) : view === 'social' ? (
               <Social
                 onHistory={() => setView('stats')}
+                changed={(item) => updateItem(item, true)}
+                edit={edit}
                 key={route.profileId || 'feed'}
                 userId={user.id}
                 items={items}

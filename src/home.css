@@ -3149,6 +3149,16 @@ button.cast-card:focus-visible {
     padding-right: 5px;
   }
 }
+/* Em telas estreitas, o novo atalho divide o espaço com os demais controles da conta. */
+@media (max-width: 400px) {
+  .home-shell .home-topbar { padding-inline: 6px; }
+  .home-topbar-actions, .home-topbar-actions .home-account { gap: 1px; }
+  .home-topbar-actions .account-link { padding-inline: 2px; }
+}
+.home-topbar-actions .home-account > button[aria-current="page"] {
+  color: var(--primary);
+  background: var(--surface-raised);
+}
 /* No desktop os totais ficam em colunas; o mobile usa cards nas regras responsivas abaixo. */
 .friends-table table {
   min-width: 1120px;

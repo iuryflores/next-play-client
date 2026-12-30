@@ -20,6 +20,7 @@ import { AchievementIcon } from './AchievementProvider';
 import { language, t } from './i18n';
 import { notifySaved } from './notifications';
 import PageLoading from './PageLoading';
+import Recommendations from './Recommendations';
 import './social.css';
 import './lists.css';
 
@@ -160,6 +161,8 @@ export default function Social({
   onProfile,
   onOpenTitle,
   onExpired,
+  changed,
+  edit,
   onHistory,
 }: {
   userId: string;
@@ -168,6 +171,8 @@ export default function Social({
   onProfile: (id?: string) => void;
   onOpenTitle: (id: string) => void;
   onExpired: () => void;
+  changed: (item: LibraryItem) => void;
+  edit: (item: LibraryItem) => void;
   onHistory: () => void;
 }) {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -181,6 +186,7 @@ export default function Social({
   >([]);
   const [peopleQuery, setPeopleQuery] = useState('');
   const [comparison, setComparison] = useState<{
+    compatibility: number | null;
     commonTitles: number;
     ratedInCommon: number;
     ratingAgreement: number | null;
@@ -318,7 +324,10 @@ export default function Social({
             variant="ghost"
             size="icon"
             aria-label={t('Atualizar dados')}
-            onClick={() => setRevision((value) => value + 1)}
+            onClick={() => {
+              setComparison(null);
+              setRevision((value) => value + 1);
+            }}
             disabled={busy}
           >
             <RefreshCw aria-hidden="true" />
@@ -334,7 +343,7 @@ export default function Social({
         <PageLoading label={t('Carregando…')} />
       )}
       {settings && (!profileId || profileId === userId) && (
-        <details className="social-settings" open={profileId === userId}>
+        <details className="social-settings">
           <summary>{t('Compartilhamento e favoritos')}</summary>
           <form onSubmit={save}>
             <label className="profile-visibility">
@@ -377,7 +386,7 @@ export default function Social({
                     field === 'shareFollowers'
                       ? 'Compartilhar novas atividades com seguidores do meu perfil público'
                       : field === 'shareComparison'
-                        ? 'Permitir comparação agregada de gostos com amigos'
+                        ? 'Permitir comparação de gostos e recomendações em grupo com amigos'
                         : 'Identificar meu perfil como crítico autodeclarado',
                   )}
                 </label>
@@ -719,17 +728,28 @@ export default function Social({
                   disabled={busy}
                   variant="outline"
                   onClick={() =>
-                    void run(async () =>
+                    void run(async () => {
+                      setComparison(null);
                       setComparison(
                         await request('/profiles/' + profile.id + '/compare'),
-                      ),
-                    )
+                      );
+                    })
                   }
                 >
                   {t('Comparar gostos')}
                 </Button>
               )}
             </div>
+          )}
+          {!profile.mine && (
+            <Recommendations
+              key={revision}
+              friend={{ id: profile.id, name: profile.name }}
+              items={items}
+              changed={changed}
+              edit={edit}
+              onExpired={onExpired}
+            />
           )}
           {profile.isCritic && <p>{t('Crítico autodeclarado')}</p>}
           <p>
@@ -745,15 +765,31 @@ export default function Social({
                 : ''}
           </p>
           {comparison && (
-            <p>
-              {t(
-                '{0} títulos em comum · {1} notas comparáveis · concordância: {2}% · gêneros em comum: {3}%',
-                comparison.commonTitles,
-                comparison.ratedInCommon,
-                comparison.ratingAgreement ?? '—',
-                comparison.genreOverlap ?? '—',
-              )}
-            </p>
+            <div className="social-settings" aria-live="polite">
+              <strong>
+                {comparison.compatibility == null
+                  ? t('Dados insuficientes para calcular a compatibilidade.')
+                  : t('{0}% de compatibilidade', comparison.compatibility)}
+              </strong>
+              <p>
+                {t(
+                  '{0} títulos em comum · {1} notas comparáveis · concordância {2} · gêneros em comum {3}',
+                  comparison.commonTitles,
+                  comparison.ratedInCommon,
+                  comparison.ratingAgreement == null
+                    ? '—'
+                    : comparison.ratingAgreement + '%',
+                  comparison.genreOverlap == null
+                    ? '—'
+                    : comparison.genreOverlap + '%',
+                )}
+              </p>
+              <p>
+                {t(
+                  'Notas em comum pesam 60% e gêneros, 40%. Quando só um dado existe, usamos apenas ele.',
+                )}
+              </p>
+            </div>
           )}
           {profile.mine && !profile.published && (
             <p className="social-help">

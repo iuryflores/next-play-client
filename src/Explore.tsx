@@ -1,3 +1,4 @@
+import Recommendations from './Recommendations';
 import PageLoading from './PageLoading';
 import { genreLabel } from './i18n';
 import { t, language } from './i18n';
@@ -490,6 +491,16 @@ export default function Explore({
           {t('Novas sugestões')}
         </Button>
       </div>
+      {filter !== 'book' && (
+        <Recommendations
+          key={filter}
+          category={filter}
+          items={items}
+          changed={changed}
+          edit={edit}
+          onExpired={onExpired}
+        />
+      )}
       {loading ? (
         <PageLoading label={t('Carregando sugestões…')} />
       ) : error ? (

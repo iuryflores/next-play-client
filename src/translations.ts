@@ -1,5 +1,35 @@
 // Portuguese source messages with English and Spanish equivalents.
 const rows = `
+Permitir comparação de gostos e recomendações em grupo com amigos|Allow taste comparison and group recommendations with friends|Permitir comparar gustos y recibir recomendaciones en grupo con amigos
+Dados insuficientes para calcular a compatibilidade.|Not enough data to calculate compatibility.|No hay suficientes datos para calcular la compatibilidad.
+{0}% de compatibilidade|{0}% match|{0}% de compatibilidad
+{0} títulos em comum · {1} notas comparáveis · concordância {2} · gêneros em comum {3}|{0} shared titles · {1} comparable ratings · agreement {2} · shared genres {3}|{0} títulos en común · {1} notas comparables · coincidencia {2} · géneros en común {3}
+Notas em comum pesam 60% e gêneros, 40%. Quando só um dado existe, usamos apenas ele.|Shared ratings count for 60% and genres for 40%. If only one is available, we use that alone.|Las notas compartidas cuentan un 60% y los géneros un 40%. Si solo hay un dato, usamos ese.
+Para você|For you|Para ti
+Escolher juntos|Choose together|Elegir juntos
+Não foi possível carregar os amigos. Feche e abra novamente.|Could not load friends. Close and reopen this panel.|No se pudieron cargar los amigos. Cierra y vuelve a abrir el panel.
+A permissão de comparação mudou. Reabra a seleção de amigos.|Comparison permissions changed. Reopen the friend picker.|Cambió el permiso de comparación. Vuelve a abrir la selección de amigos.
+Não foi possível buscar recomendações. Tente novamente.|Could not load recommendations. Try again.|No se pudieron cargar las recomendaciones. Inténtalo de nuevo.
+Combinamos os gêneros das conclusões, notas e favoritos do grupo. As notas individuais ficam privadas.|We combine genres from completed titles, ratings and favorites across the group. Individual ratings stay private.|Combinamos géneros de títulos terminados, notas y favoritos del grupo. Las notas individuales siguen siendo privadas.
+Usamos suas conclusões, notas e favoritos. Sem afinidade suficiente, seguimos a ordem do catálogo.|We use your completed titles, ratings and favorites. With too little data, we use catalog order.|Usamos tus títulos terminados, notas y favoritos. Sin suficiente afinidad, seguimos el orden del catálogo.
+Para escolher juntos, confirmem a amizade, deixem os perfis visíveis entre vocês e ativem a comparação em Compartilhamento e favoritos.|To choose together, confirm the friendship, make profiles visible to each other and enable comparison in Sharing and favorites.|Para elegir juntos, confirmen la amistad, hagan visibles sus perfiles entre ustedes y activen la comparación en Compartir y favoritos.
+Com quem? Até 5 amigos|Who’s joining? Up to 5 friends|¿Con quién? Hasta 5 amigos
+Gênero|Genre|Género
+Assinatura no Brasil|Subscription in Brazil|Suscripción en Brasil
+Qualquer|Any|Cualquiera
+Duração máxima|Maximum runtime|Duración máxima
+Sem limite|No limit|Sin límite
+Recarregar serviços|Reload services|Volver a cargar servicios
+Excluir conclusões visíveis dos participantes|Exclude titles participants visibly completed|Excluir títulos terminados visibles de los participantes
+Excluir títulos que já concluí|Exclude titles I finished|Excluir títulos que ya terminé
+Buscar para o grupo|Find group picks|Buscar para el grupo
+Ver recomendações|See recommendations|Ver recomendaciones
+Surpreenda-me|Surprise me|Sorpréndeme
+Nenhum resultado nesta seleção. Tente outros filtros.|No results for this selection. Try other filters.|Sin resultados para esta selección. Prueba otros filtros.
+Afinidade com {0}|Affinity for {0}|Afinidad con {0}
+Sugestão do catálogo para estes filtros|Catalog pick for these filters|Sugerencia del catálogo para estos filtros
+Ver detalhes|View details|Ver detalles
+Outra sugestão|Another pick|Otra sugerencia
 Experimental|Experimental|Experimental
 Integração comunitária não oficial, somente leitura. O código NPSSO não é salvo; a conexão temporária expira ou termina ao reiniciar o servidor.|Unofficial community integration, read-only. The NPSSO code is not saved; the temporary connection expires or ends when the server restarts.|Integración comunitaria no oficial, de solo lectura. No se guarda el código NPSSO; la conexión temporal caduca o termina al reiniciar el servidor.
 Conta PSN conectada|PSN account connected|Cuenta PSN conectada

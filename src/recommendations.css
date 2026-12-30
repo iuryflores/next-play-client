@@ -1,0 +1,104 @@
+.pick-panel {
+  min-width: 0;
+  margin-block: 12px;
+}
+.pick-actions,
+.pick-friends,
+.pick-body label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.pick-body,
+.pick-body fieldset,
+.pick-result > div {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.pick-body {
+  margin-top: 12px;
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pick-body p,
+.pick-body small {
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+.pick-body fieldset {
+  border: 0;
+  padding: 0;
+}
+.pick-body input {
+  accent-color: var(--primary);
+  width: 17px;
+  height: 17px;
+}
+.pick-friends {
+  max-height: 155px;
+  overflow: auto;
+}
+.pick-friends label {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.pick-friends label:has(:checked) {
+  background: var(--surface-raised);
+  border-color: var(--primary);
+}
+.pick-filters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+}
+.pick-filters label {
+  display: grid;
+  min-width: 0;
+  font-size: 13px;
+}
+.pick-filters [data-slot='native-select-wrapper'] {
+  width: 100%;
+  min-width: 0;
+}
+.pick-result {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.pick-result img {
+  width: 104px;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.pick-result h3 {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+@media (max-width: 540px) {
+  .pick-result {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .pick-result img {
+    width: 64px;
+  }
+  .pick-result > div {
+    gap: 8px;
+  }
+  .pick-actions button {
+    white-space: normal;
+    height: auto;
+    min-height: 36px;
+  }
+}
