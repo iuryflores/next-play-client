@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/iuryflores/next-play-client/compare/v1.6.0...v1.7.0) (2026-12-31)
+
+
+### Features
+
+* melhorar filtros e avaliações com busca no elenco e seleção múltipla ([86ca659](https://github.com/iuryflores/next-play-client/commit/86ca65932dfa035652882a0ce6a25c665f5c21fe))
+
 ## [1.6.0](https://github.com/iuryflores/next-play-client/compare/v1.5.0...v1.6.0) (2026-12-30)
 
 
