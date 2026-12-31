@@ -27,7 +27,8 @@ import Community from './Community';
 import QuickActions from './QuickActions';
 import GameTimeAction from './GameTimeAction';
 
-import { feelings } from './Review';
+import { favorites } from './favorite-characters';
+import { feelings, selectedFeelings } from './Review';
 import CollectionActions from './CollectionActions';
 import BackButton from './BackButton';
 import CastPicker from './CastPicker';
@@ -157,8 +158,7 @@ export default function TitleDetails({
       <CastPicker
         key={`cast-${item.id}`}
         target={{ itemId: item.id }}
-        initial={item.favoriteCharacter}
-        initialCastId={item.favoriteCastId}
+        initial={favorites(item)}
         readOnly
       />
     </div>
@@ -365,8 +365,8 @@ export default function TitleDetails({
                         </>
                       )}
                     </p>
-                    {item.feeling && feelings[item.feeling] && (
-                      <p>{feelings[item.feeling]}</p>
+                    {selectedFeelings(item).length > 0 && (
+                      <p>{selectedFeelings(item).map(value => feelings[value] || value).join(' · ')}</p>
                     )}
                     {item.notes && (
                       <>

@@ -16,6 +16,7 @@ type Item = {
   platform?: string;
   stars?: number;
   feeling?: string;
+  feelings?: string[];
   episodeProgress?: { watched: number };
 };
 export function gameGenreName(name: string) {
@@ -138,9 +139,10 @@ export function summarizeKind(items: readonly Item[], kind: string) {
     );
   };
   const feelings = new Map<string, number>();
-  for (const item of finished)
-    if (item.feeling)
-      feelings.set(item.feeling, (feelings.get(item.feeling) || 0) + 1);
+  for (const item of finished) {
+    for (const feeling of item.feelings ?? (item.feeling ? [item.feeling] : []))
+      feelings.set(feeling, (feelings.get(feeling) || 0) + 1);
+  }
   return {
     total: selected.length,
     completed: finished.length,

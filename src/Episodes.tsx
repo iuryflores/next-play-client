@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react';
 import IconAction from './IconAction';
 import PageLoading from './PageLoading';
 import { dateLabel } from './i18n';
+import { favorites, formFavorites } from './favorite-characters';
 import CastPicker from './CastPicker';
 import { Undo2, RotateCcw } from 'lucide-react';
 import { ListChecks, CheckCheck } from 'lucide-react';
@@ -15,7 +16,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { request, resume } from './episode-client';
-import { useReview, feelings } from './Review';
+import { useReview, feelings, selectedFeelings } from './Review';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -366,14 +367,13 @@ export default function Episodes({
             <div>
               <p>
                 {episode.stars ? `${episode.stars}/5 ★` : t('Sem nota')}
-                {episode.feeling
-                  ? ` · ${feelings[episode.feeling] || episode.feeling}`
-                  : ''}
+                {selectedFeelings(episode).map(value => (
+                  <span key={value}> · {feelings[value] || value}</span>
+                ))}
               </p>
-              {episode.favoriteCharacter && (
+              {favorites(episode).length > 0 && (
                 <p>
-                  {t(' Personagem favorito: ')}
-                  {episode.favoriteCharacter}
+                  {t('Personagens favoritos')} · {favorites(episode).map(choice => choice.favoriteCharacter).join(', ')}
                 </p>
               )}
               <Button
@@ -389,7 +389,7 @@ export default function Episodes({
                 }
               >
                 {t(
-                  episode.favoriteCharacter
+                  favorites(episode).length
                     ? 'Editar avaliação'
                     : 'Avaliar e votar',
                 )}
@@ -697,7 +697,7 @@ export default function Episodes({
             >
               <p>
                 {t(
-                  'Opcional: escolha um personagem para receber um voto por episódio já lançado desta temporada. Isso substitui os votos anteriores desses episódios; notas, sentimentos e datas serão mantidos.',
+                  'Escolha um ou mais personagens. Cada um recebe um voto por episódio lançado desta temporada. A seleção substitui os votos anteriores. Deixe em branco para mantê-los.',
                 )}
               </p>
               <CastPicker
@@ -730,18 +730,10 @@ export default function Episodes({
               className="home-primary"
               onClick={() => {
                 const scope = confirmation;
-                const character =
+                const favoriteCharacters =
                   scope === 'season' && seasonVoteForm.current
-                    ? new FormData(seasonVoteForm.current).get(
-                        'favoriteCharacter',
-                      )
-                    : '';
-                const castId =
-                  scope === 'season' && seasonVoteForm.current
-                    ? new FormData(seasonVoteForm.current).get('favoriteCastId')
-                    : '';
-                const favoriteCharacter =
-                  typeof character === 'string' ? character.trim() : '';
+                    ? formFavorites(new FormData(seasonVoteForm.current))
+                    : [];
                 setConfirmation(null);
                 if (scope)
                   void run(
@@ -753,13 +745,7 @@ export default function Episodes({
                             'watchedDateUnknown',
                           ) === 'true'
                         : false,
-                      ...(favoriteCharacter
-                        ? {
-                            favoriteCharacter,
-                            favoriteCastId:
-                              typeof castId === 'string' ? castId : '',
-                          }
-                        : {}),
+                      ...(favoriteCharacters.length ? { favoriteCharacters } : {}),
                       ...(scope !== 'series' && season
                         ? { season: season.number }
                         : {}),

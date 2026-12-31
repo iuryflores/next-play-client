@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Button } from '@/components/ui/button';
+import { favorites, formFavorites } from './favorite-characters';
 import CastPicker, { type CastTarget } from './CastPicker';
 import {
   Dialog,
@@ -36,11 +37,18 @@ export const feelings: Record<string, string> = {
   neutral: t('😐 Indiferente'),
   disliked: t('🙁 Não gostei'),
 };
+// Avaliações anteriores à seleção múltipla podem ter apenas o campo singular.
+export function selectedFeelings(review?: Partial<ReviewValue>) {
+  return review?.feelings ?? (review?.feeling ? [review.feeling] : []);
+}
+
 export type ReviewValue = {
   watchedDateUnknown?: boolean;
   stars: number;
-  feeling: string;
-  favoriteCharacter: string;
+  feeling?: string;
+  feelings: string[];
+  favoriteCharacters?: import('./favorite-characters').FavoriteCharacter[];
+  favoriteCharacter?: string;
   favoriteCastId?: string;
 };
 export function ReviewFields({
@@ -56,7 +64,7 @@ export function ReviewFields({
 }) {
   const id = useId();
   const [stars, setStars] = useState(initial?.stars || 0);
-  const [feeling, setFeeling] = useState(initial?.feeling || '');
+  const [selected, setSelected] = useState(() => selectedFeelings(initial));
   const labels = [
     t('Ruim'),
     t('Regular'),
@@ -70,7 +78,7 @@ export function ReviewFields({
     >
       <legend>{t(' Sua experiência ')}</legend>
       <fieldset className="star-rating">
-        <legend>{t(' De ruim a excelente ')}</legend>
+        <legend>{dialogLayout ? t('Sua nota') : t(' De ruim a excelente ')}</legend>
         {[1, 2, 3, 4, 5].map((value) => (
           <label key={value} title={labels[value - 1]}>
             <input
@@ -86,7 +94,7 @@ export function ReviewFields({
             </span>
           </label>
         ))}
-        <Button type="button" variant="ghost" onClick={() => setStars(0)}>
+        <Button type="button" variant="ghost" disabled={!stars} onClick={() => setStars(0)}>
           {t(' Sem nota ')}
         </Button>
         <p aria-live="polite">
@@ -94,8 +102,13 @@ export function ReviewFields({
         </p>
       </fieldset>
       <fieldset className="feeling-picker" aria-labelledby={`${id}-feeling`}>
-        <legend id={`${id}-feeling`}>{t('Como você se sentiu?')}</legend>
-        <input type="hidden" name="feeling" value={feeling} />
+        <legend id={`${id}-feeling`}>
+          {t('Como você se sentiu?')}{' '}
+          <small>{t('Você pode escolher mais de uma emoção.')}</small>
+        </legend>
+        {selected.map(value => (
+          <input key={value} type="hidden" name="feelings" value={value} />
+        ))}
         <div className="feeling-grid">
           {Object.entries(feelings).map(([value, label]) => {
             const space = label.indexOf(' ');
@@ -103,9 +116,15 @@ export function ReviewFields({
               <button
                 type="button"
                 key={value}
-                aria-pressed={feeling === value}
+                aria-pressed={selected.includes(value)}
                 aria-label={label}
-                onClick={() => setFeeling(feeling === value ? '' : value)}
+                onClick={() =>
+                  setSelected(current =>
+                    current.includes(value)
+                      ? current.filter(choice => choice !== value)
+                      : [...current, value],
+                  )
+                }
               >
                 <span aria-hidden="true">{label.slice(0, space)}</span>
                 <small>{label.slice(space + 1)}</small>
@@ -116,26 +135,15 @@ export function ReviewFields({
       </fieldset>
       {showCharacter &&
         (dialogLayout ? (
-          <details
-            className="review-character-options"
-            open={initial?.favoriteCharacter ? true : undefined}
-          >
+          <details className="review-character-options" open>
             <summary>
-              {t('Personagem favorito')} <span>{t('Opcional')}</span>
+              {t('Personagens favoritos')} <span>{t('Opcional')}</span>
             </summary>
-            {/* O campo permanece montado ao recolher, preservando o voto no envio do formulário. */}
-            <CastPicker
-              target={target}
-              initial={initial?.favoriteCharacter}
-              initialCastId={initial?.favoriteCastId}
-            />
+            {/* Recolher a seção mantém os cartões montados e preserva todos os votos. */}
+            <CastPicker target={target} initial={favorites(initial)} />
           </details>
         ) : (
-          <CastPicker
-            target={target}
-            initial={initial?.favoriteCharacter}
-            initialCastId={initial?.favoriteCastId}
-          />
+          <CastPicker target={target} initial={favorites(initial)} />
         ))}
     </fieldset>
   );
@@ -189,33 +197,16 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
           overlayClassName="review-dialog-backdrop"
         >
           <header className="review-dialog-heading">
-            <DialogTitle>{t(' O que você achou? ')}</DialogTitle>
+            <DialogTitle>
+              {target?.editing ? t('Editar avaliação') : t(' O que você achou? ')}
+            </DialogTitle>
             <DialogDescription>
-              {!target?.item && !target?.episode && target?.title}
-              {target?.editing
-                ? t(
-                    'Atualize sua avaliação e informe se não souber a data em que assistiu.',
-                  )
-                : target?.item || target?.episode
-                  ? t('Avalie antes de confirmar como assistido.')
-                  : t(' · Avalie antes de confirmar como assistido. ')}
+              {!target?.item && !target?.episode && target?.title && (
+                <strong>{target.title} · </strong>
+              )}
+              {t('A nota, as emoções e os personagens favoritos são opcionais.')}
             </DialogDescription>
-            <p className="review-optional-note">
-              {t('A nota, a emoção e o personagem são opcionais.')}
-            </p>
           </header>
-          {target?.episode ? (
-            <ReviewEpisodeSummary
-              key={`${target.castTarget?.itemId}:${target.castTarget?.season}:${target.episode.number}`}
-              episode={target.episode}
-              season={target.castTarget?.season}
-              seriesTitle={target.item?.title}
-            />
-          ) : (
-            target?.item && (
-              <ReviewMovieSummary key={target.item.id} item={target.item} />
-            )
-          )}
           {target && (
             <form
               className="item-form review-dialog-form"
@@ -223,9 +214,6 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
               onSubmit={(event) => {
                 event.preventDefault();
                 const data = new FormData(event.currentTarget);
-                const feeling = data.get('feeling');
-                const character = data.get('favoriteCharacter');
-                const castId = data.get('favoriteCastId');
                 finish({
                   ...(data.has('watchedDateUnknown')
                     ? {
@@ -234,26 +222,43 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
                       }
                     : {}),
                   stars: Number(data.get('stars') || 0),
-                  feeling: typeof feeling === 'string' ? feeling : '',
-                  favoriteCastId: typeof castId === 'string' ? castId : '',
-                  favoriteCharacter:
-                    typeof character === 'string' ? character.trim() : '',
+                  feelings: data.getAll('feelings').map(String),
+                  favoriteCharacters: formFavorites(data),
                 });
               }}
             >
-              {(target.episode || target.item?.kind === 'movie') && (
-                <WatchDateField
-                  initialUnknown={
-                    target.episode?.watchedDateUnknown ??
-                    target.item?.watchedDateUnknown
-                  }
+              {/* Só o conteúdo rola, para manter as ações acessíveis em telas baixas. */}
+              <div className="review-dialog-body">
+                {(target.episode || target.item) && (
+                  <div className="review-context">
+                    {target?.episode ? (
+                      <ReviewEpisodeSummary
+                        key={`${target.castTarget?.itemId}:${target.castTarget?.season}:${target.episode.number}`}
+                        episode={target.episode}
+                        season={target.castTarget?.season}
+                        seriesTitle={target.item?.title}
+                      />
+                    ) : (
+                      target?.item && (
+                        <ReviewMovieSummary key={target.item.id} item={target.item} />
+                      )
+                    )}
+                    {(target.episode || target.item?.kind === 'movie') && (
+                      <WatchDateField
+                        initialUnknown={
+                          target.episode?.watchedDateUnknown ??
+                          target.item?.watchedDateUnknown
+                        }
+                      />
+                    )}
+                  </div>
+                )}
+                <ReviewFields
+                  dialogLayout
+                  initial={target.initial}
+                  target={target.castTarget}
                 />
-              )}
-              <ReviewFields
-                dialogLayout
-                initial={target.initial}
-                target={target.castTarget}
-              />
+              </div>
               <div className="item-form-actions review-dialog-actions">
                 <Button
                   type="button"

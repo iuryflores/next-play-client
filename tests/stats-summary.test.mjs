@@ -70,3 +70,12 @@ test('statistics tabs isolate ratings, feelings and genres, counting unrated com
   assert.equal(summarizeKind(items, 'series').watchedGenres[0].count, 1);
   assert.equal(summarizeKind([], 'movie').average, null);
 });
+
+test('conta cada emoção uma vez e aceita avaliações antigas', () => {
+  const result = summarizeKind([
+    { kind: 'movie', status: 'completed', feeling: 'happy', feelings: ['happy', 'loved'] },
+    { kind: 'movie', status: 'completed', feeling: 'happy' },
+  ], 'movie');
+  assert.equal(result.completed, 2);
+  assert.deepEqual(result.feelings, [{ feeling: 'happy', count: 2 }, { feeling: 'loved', count: 1 }]);
+});

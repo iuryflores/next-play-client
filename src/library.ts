@@ -52,6 +52,8 @@ export interface LibraryItem {
   episodesCompletedAt?: string;
   stars?: number;
   feeling?: string;
+  feelings?: string[];
+  favoriteCharacters?: import('./favorite-characters').FavoriteCharacter[];
   favoriteCharacter?: string;
   favoriteCastId?: string;
   updatedAt: string;

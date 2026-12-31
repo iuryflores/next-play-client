@@ -5,6 +5,13 @@
   grid-column: 1 / -1;
   margin-bottom: 16px;
 }
+/* Preserva os rascunhos dos filtros ao recolher e mantém a plataforma e os avisos visíveis. */
+.saved-title-filters.is-collapsed > :not(.game-platform-filter, .saved-title-filter-warning) {
+  display: none;
+}
+.saved-title-filters.is-collapsed:not(:has(.game-platform-filter, .saved-title-filter-warning)) {
+  display: none;
+}
 .collector-filters > .saved-title-filters {
   margin-bottom: 0;
 }

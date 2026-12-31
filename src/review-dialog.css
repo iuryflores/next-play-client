@@ -5,57 +5,80 @@
   max-height: calc(100dvh - 24px);
   padding: 0;
   gap: 0;
-  scroll-padding-bottom: 100px;
+  --review-inset: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
 }
 .review-dialog > [data-slot='dialog-close'] {
   top: 16px;
   right: 16px;
 }
 .review-dialog-heading {
-  padding: 28px 60px 24px 28px;
+  padding: 18px 56px 16px var(--review-inset);
   border-bottom: 1px solid var(--border);
 }
 .review-dialog-heading [data-slot='dialog-title'] {
-  font-size: 26px;
+  font-size: 23px;
   line-height: 1.2;
-  margin-bottom: 10px;
+  margin-bottom: 4px;
 }
 .review-dialog-heading [data-slot='dialog-description'] {
   line-height: 1.6;
 }
-.review-optional-note {
-  margin: 10px 0 0;
-  color: var(--muted-foreground);
-  font-size: 12px;
+.review-dialog .review-dialog-form {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  margin: 0;
+  gap: 0;
 }
-.review-dialog > .review-movie-summary {
-  margin: 24px 28px 0;
-  padding: 16px;
-  gap: 18px;
-  grid-template-columns: 76px minmax(0, 1fr);
+.review-dialog-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px var(--review-inset);
+}
+.review-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  margin-bottom: 12px;
   background: var(--muted);
-  border: 1px solid var(--border);
   border-radius: 12px;
 }
-.review-dialog .review-movie-poster {
-  width: 76px;
+.review-context .review-movie-summary {
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
-.review-dialog .review-episode-still {
-  width: 76px;
-  height: auto;
+.review-context .review-episode-summary {
+  grid-template-columns: min(30%, 128px) minmax(0, 1fr);
+}
+.review-context .review-episode-still {
   aspect-ratio: 16 / 9;
 }
-.review-dialog .review-movie-info h3 {
-  font-size: 18px;
-  line-height: 1.4;
-}
-.review-dialog .review-movie-genres {
-  font-size: 12px;
-}
-.review-dialog .review-dialog-form {
+.review-context .review-movie-info h3 {
+  font-size: 17px;
   margin: 0;
-  gap: 24px;
-  padding: 24px 28px 0;
+}
+.review-context .review-movie-info :is(p, details) {
+  margin: 3px 0 0;
+}
+.review-dialog .review-context .watch-date-field {
+  max-width: 220px;
+  padding: 0 8px;
+  gap: 4px;
+  border: 0;
+}
+.review-dialog .review-context .watch-date-field legend {
+  padding: 0;
+  margin-bottom: 6px;
 }
 :is(.review-dialog-form, .explore-preview-form) .watch-date-field {
   padding: 16px 18px;
@@ -87,7 +110,7 @@
   margin-top: 12px;
   width: min(100%, 230px);
 }
-/* A nota é a ação principal; emoções ficam ao lado e o elenco ocupa uma seção opcional. */
+/* A prévia do catálogo mantém a grade em duas colunas. */
 :is(.review-dialog, .explore-title-dialog)
   .review-fields-dialog.completion-review {
   border: 0;
@@ -196,6 +219,22 @@
   border-color: var(--primary);
   box-shadow: 0 0 0 1px var(--primary);
 }
+.feeling-picker legend small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.feeling-grid button {
+  position: relative;
+}
+.feeling-grid button[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  color: var(--primary);
+  font-weight: 700;
+}
 .review-character-options {
   grid-column: 1 / -1;
   min-width: 0;
@@ -216,17 +255,152 @@
 .review-character-options .cast-picker {
   margin-top: 18px;
 }
-.review-dialog .review-dialog-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  margin: 0 -28px;
-  padding: 18px 28px;
-  border-top: 1px solid var(--border);
-  background: var(--panel, #1d1827);
-  display: flex;
+.review-dialog .review-fields-dialog.completion-review {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+/* Os nomes dos grupos continuam disponíveis para leitores de tela. */
+.review-dialog .completion-review > legend,
+.review-dialog .cast-picker > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.review-dialog .review-fields-dialog .star-rating legend {
+  float: left;
+  line-height: 48px;
+  margin: 0 16px 0 0;
+}
+.review-dialog .review-fields-dialog .star-rating > button {
+  order: 1;
+  margin: 0 0 0 auto;
+}
+.review-dialog .review-fields-dialog .star-rating > p {
+  flex-basis: auto;
+  margin: 0 0 0 10px;
+}
+.review-dialog .review-fields-dialog .star-rating > button:disabled {
+  display: none;
+}
+.review-dialog .review-fields-dialog .feeling-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.review-dialog .review-fields-dialog .feeling-grid button > small {
+  font-size: 12px;
+}
+.review-dialog .review-fields-dialog .feeling-grid button:hover,
+.review-dialog .cast-card:hover {
+  border-color: var(--primary);
+}
+.review-dialog .review-fields-dialog .feeling-grid button[aria-pressed='true'] {
+  background: var(--selected-surface, var(--muted));
+}
+.review-dialog .review-character-options {
+  position: relative;
+  padding-top: 10px;
+}
+.review-dialog .review-character-options > summary {
+  line-height: 40px;
+  width: fit-content;
+  max-width: calc(100% - 96px);
+}
+.review-dialog .cast-picker,
+.review-dialog .cast-carousel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* As setas ficam na linha do título, sem ocupar uma linha abaixo das fotos. */
+.review-dialog .cast-carousel {
+  position: static;
+}
+.review-dialog .cast-carousel-controls {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  margin: 0;
+}
+.review-dialog .cast-carousel .cast-carousel-slide {
+  flex-basis: calc(100% / 6);
+}
+.review-dialog .cast-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   justify-content: flex-end;
-  gap: 10px;
+  min-height: clamp(154px, 20vw, 182px);
+  gap: 0;
+  padding: 70px 0 0;
+  border-width: 1px;
+  border-radius: 12px;
+}
+.review-dialog .cast-card :is(img, .cast-photo-placeholder) {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center 25%;
+}
+.review-dialog .cast-card .cast-photo-placeholder {
+  padding-bottom: 46px;
+}
+/* O degradê acompanha a legenda mesmo quando os nomes ocupam várias linhas. */
+.review-dialog .cast-card :is(strong, small) {
+  width: 100%;
+  padding-inline: 6px;
+  line-height: 1.25;
+  text-shadow: 0 1px 3px #000;
+}
+.review-dialog .cast-card strong {
+  position: relative;
+  padding-top: 4px;
+  background: rgb(9 6 16 / 78%);
+  color: white;
+  font-size: 13px;
+}
+.review-dialog .cast-card strong::before {
+  content: '';
+  position: absolute;
+  inset: -46px 0 100%;
+  background: linear-gradient(transparent, rgb(9 6 16 / 78%));
+}
+.review-dialog .cast-card small {
+  padding-block: 3px 10px;
+  background: linear-gradient(rgb(9 6 16 / 78%), rgb(9 6 16 / 96%));
+  font-size: 12px;
+  color: #e5dfef;
+}
+.review-dialog .cast-card[aria-pressed='true'] {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.review-dialog .cast-card[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 700;
+}
+.review-dialog .cast-card:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -5px;
+}
+.review-dialog .review-dialog-form .review-dialog-actions {
+  margin: 0;
+  padding: 12px var(--review-inset);
+  border-top: 1px solid var(--border);
 }
 .review-dialog-actions button {
   min-height: 44px;
@@ -256,34 +430,97 @@
   }
 }
 @media (max-width: 480px) {
+  .review-dialog .review-dialog-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+/* Em notebooks baixos, reduz o espaço vertical sem diminuir a área de toque. */
+@media (min-width: 761px) and (max-height: 820px) {
   .review-dialog-heading {
-    padding: 24px 48px 20px 16px;
+    padding-block: 12px;
   }
-  .review-dialog > .review-movie-summary {
-    margin: 20px 16px 0;
-    padding: 12px;
-    gap: 12px;
-    grid-template-columns: 56px minmax(0, 1fr);
+  .review-dialog-body {
+    padding-block: 10px;
   }
-  .review-dialog .review-movie-poster {
-    width: 56px;
+  .review-context {
+    margin-bottom: 6px;
+    padding-block: 8px;
   }
-  .review-dialog .review-movie-info h3 {
-    font-size: 16px;
+  .review-dialog .review-fields-dialog.completion-review {
+    gap: 8px;
   }
-  .review-dialog .review-dialog-form {
-    padding: 20px 16px 0;
+  .review-dialog .review-fields-dialog .feeling-grid button {
+    min-height: 46px;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 4px;
   }
-  :is(.review-dialog, .explore-title-dialog)
-    .review-fields-dialog
-    .feeling-grid {
+  .review-dialog .review-fields-dialog .feeling-picker legend {
+    margin-bottom: 6px;
+  }
+  .review-dialog .cast-card {
+    min-height: 154px;
+  }
+}
+/* Em telas largas, a busca divide a linha com o título e as setas do elenco. */
+@media (min-width: 820px) {
+  .review-dialog .review-character-options:has(.cast-search) > summary {
+    max-width: 40%;
+  }
+  .review-dialog .cast-search {
+    position: absolute;
+    top: 10px;
+    right: 104px;
+    width: min(42%, 340px);
+    margin: 0;
+  }
+}
+@media (max-width: 760px) {
+  .review-dialog .cast-carousel .cast-carousel-slide {
+    flex-basis: 25%;
+  }
+  .review-dialog .review-fields-dialog .feeling-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .item-dialog.review-dialog[data-slot='dialog-content'] {
+    --review-inset: 14px;
+  }
+  .review-context {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .review-dialog .review-context .watch-date-field {
+    max-width: none;
+    padding: 0;
+  }
+  .review-context .watch-date-field legend {
+    float: left;
+    margin: 0 10px 0 0;
+  }
+  .review-dialog .review-fields-dialog .star-rating legend {
+    float: none;
+    line-height: 1.4;
+  }
+  .review-dialog .review-fields-dialog .star-rating > p {
+    flex-basis: 50%;
+    margin: 0;
+  }
+  .review-dialog .cast-carousel .cast-carousel-slide {
+    flex-basis: calc(100% / 3);
+  }
+  .review-dialog .review-fields-dialog .feeling-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .review-dialog .review-dialog-actions {
-    position: static;
-    margin: 0 -16px;
-    padding: 16px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .review-dialog .review-character-options > summary > span {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .review-dialog .cast-carousel .cast-carousel-slide {
+    flex-basis: 50%;
   }
 }

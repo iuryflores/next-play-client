@@ -1,3 +1,4 @@
+import { formFavorites } from './favorite-characters';
 import NavigationHint from './NavigationHint';
 import SavedTitleFilters, { useSavedTitleFilters } from './SavedTitleFilters';
 import SteamImportBadge from './SteamImportBadge';
@@ -24,7 +25,7 @@ import { language } from './i18n';
 import { t } from './i18n';
 import ReleaseBadge from './ReleaseBadge';
 import IconAction from './IconAction';
-import { Trash2, CircleAlert, ContactRound } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Trash2, CircleAlert, ContactRound } from 'lucide-react';
 import RecentWatched, {
   hasWatched,
   watchedTime,
@@ -144,6 +145,8 @@ function Home({
   const setHistoryMode = (value: boolean) =>
     setRouteField('historyMode', value);
   const selectedStatuses = route.statuses ?? defaultOverviewStatuses;
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const allSelected = selectedStatuses.length === overviewStatuses.length;
   const overviewStatusLabels = {
     planned: t('Não iniciados'),
     active: t('Em andamento'),
@@ -457,9 +460,8 @@ function Home({
             ? { completedOn: data.get('completedOn') }
             : {}),
           stars: Number(data.get('stars') || 0),
-          feeling: data.get('feeling') || '',
-          favoriteCharacter: data.get('favoriteCharacter') || '',
-          favoriteCastId: data.get('favoriteCastId') || '',
+          feelings: data.getAll('feelings'),
+          favoriteCharacters: formFavorites(data),
           notes: data.get('notes'),
           ...(data.has('priority') ? { priority: data.get('priority') } : {}),
           ...(kind === 'game'
@@ -1437,24 +1439,31 @@ function Home({
                       </div>
                     )}
                     {view === 'all' && (
-                      <fieldset className="overview-status-filter">
-                        <legend>{t('Filtrar por status')}</legend>
+                      <div className="overview-status-filter" role="group" aria-labelledby="overview-status-label">
+                        <div className="overview-filter-header">
+                          <strong id="overview-status-label">{t('Filtrar por status')}</strong>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            aria-expanded={filtersExpanded}
+                            onClick={() => setFiltersExpanded(value => !value)}
+                          >
+                            {filtersExpanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+                            {filtersExpanded ? t('Mostrar menos filtros') : t('Mostrar todos os filtros')}
+                            {!filtersExpanded && savedFilters.hasActiveFilters && (
+                              <span> · {t('Filtros ativos')}</span>
+                            )}
+                          </Button>
+                        </div>
                         <div>
                           <Button
-                            variant={
-                              selectedStatuses.length ===
-                              overviewStatuses.length
-                                ? 'default'
-                                : 'outline'
-                            }
-                            aria-pressed={
-                              selectedStatuses.length ===
-                              overviewStatuses.length
-                            }
+                            variant={allSelected ? 'default' : 'outline'}
+                            aria-pressed={allSelected}
                             onClick={() =>
                               setRouteField('statuses', [...overviewStatuses])
                             }
                           >
+                            {allSelected && <Check aria-hidden="true" />}
                             {t('Ver tudo')}
                           </Button>
                           {overviewStatuses.map((status) => (
@@ -1477,6 +1486,9 @@ function Home({
                                 )
                               }
                             >
+                              {selectedStatuses.includes(status) && (
+                                <Check aria-hidden="true" />
+                              )}
                               {overviewStatusLabels[status]}
                             </Button>
                           ))}
@@ -1486,10 +1498,14 @@ function Home({
                             'Selecione um ou mais status para combinar os resultados.',
                           )}
                         </p>
-                      </fieldset>
+                      </div>
                     )}
                     {showSavedFilters ? (
-                      <SavedTitleFilters filters={savedFilters} leading={platformFilter} />
+                      <SavedTitleFilters
+                        filters={savedFilters}
+                        leading={platformFilter}
+                        collapsed={view === 'all' && !filtersExpanded}
+                      />
                     ) : platformFilter}
                     {(notice || error) && (
                       <div className="home-error" role="alert">

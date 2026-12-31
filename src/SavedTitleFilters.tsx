@@ -108,6 +108,7 @@ export function useSavedTitleFilters(titles: SavedTitle[], enabled: boolean, kin
 
   const current = references && loaded?.key === key ? loaded : undefined;
   return {
+    hasActiveFilters: Boolean(year || companies || source || origin || streaming || ageRating || grouped),
     years: [...new Set(titles.filter(isFilterableTitle).map(title => title.year || '')
       .filter(value => /^\d{4}$/.test(value)))].sort((a, b) => Number(b) - Number(a)),
     year, setYear, company, setCompany, source, minimum, setMinimum, maxAge, setMaxAge, groups, setGroups,
@@ -138,9 +139,10 @@ export function useSavedTitleFilters(titles: SavedTitle[], enabled: boolean, kin
   };
 }
 
-export default function SavedTitleFilters({ filters, leading }: {
+export default function SavedTitleFilters({ filters, leading, collapsed = false }: {
   filters: ReturnType<typeof useSavedTitleFilters>;
   leading?: ReactNode;
+  collapsed?: boolean;
 }) {
   const id = useId();
   const [streamingOpen, setStreamingOpen] = useState(false);
@@ -149,7 +151,7 @@ export default function SavedTitleFilters({ filters, leading }: {
     ? [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
     : filters.source === 'community' ? [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5] : [1, 2, 3, 4, 5];
   return (
-    <div className="saved-title-filters" aria-busy={filters.loading}>
+    <div className={collapsed ? 'saved-title-filters is-collapsed' : 'saved-title-filters'} aria-busy={filters.loading}>
       {leading}
       <div>
         <label htmlFor={id + '-year'}>{t('Ano de lançamento')}</label>

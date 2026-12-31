@@ -622,7 +622,7 @@ Ver menos|Show less|Ver menos
 Atualize sua avaliação. A data em que você assistiu será mantida.|Update your review. Your watched date will be kept.|Actualiza tu valoración. Se conservará la fecha en que lo viste.
 Salvar avaliação|Save review|Guardar valoración
 Avaliar e votar|Rate and vote|Valorar y votar
-Opcional: escolha um personagem para receber um voto por episódio já lançado desta temporada. Isso substitui os votos anteriores desses episódios; notas, sentimentos e datas serão mantidos.|Optional: choose a character to receive one vote per released episode of this season. This replaces previous votes for these episodes; ratings, feelings and dates will be kept.|Opcional: elige un personaje para recibir un voto por episodio estrenado de esta temporada. Esto sustituye los votos anteriores de esos episodios; las notas, los sentimientos y las fechas se conservan.
+Escolha um ou mais personagens. Cada um recebe um voto por episódio lançado desta temporada. A seleção substitui os votos anteriores. Deixe em branco para mantê-los.|Choose one or more characters. Each gets one vote per released episode this season. Your selection replaces previous votes. Leave it empty to keep them.|Elige uno o más personajes. Cada uno recibe un voto por episodio estrenado de esta temporada. La selección sustituye los votos anteriores. Déjala en blanco para conservarlos.
 Soma dos votos nos personagens de cada ator em filmes e séries.|Votes across each actor’s characters in movies and TV shows.|Suma de los votos a los personajes de cada actor en películas y series.
 Sinopse|Synopsis|Sinopsis
 Avalie antes de confirmar como assistido.|Rate before confirming as watched.|Valora antes de confirmar como visto.
@@ -782,6 +782,8 @@ Carregando elenco…|Loading cast…|Cargando reparto…
 Não foi possível carregar o elenco.|Could not load the cast.|No se pudo cargar el reparto.
 O catálogo ainda não disponibiliza personagens para este título.|The catalog has no characters for this title yet.|El catálogo aún no tiene personajes para este título.
 Limpar voto|Clear vote|Borrar voto
+Limpar votos|Clear votes|Borrar votos
+Remover {0} dos favoritos|Remove {0} from favorites|Quitar {0} de favoritos
 Arquivados|Archived|Archivados
 Arquivado|Archived|Archivado
 Arquivar título|Archive title|Archivar título
@@ -1159,6 +1161,7 @@ De ruim a excelente|From bad to excellent|De malo a excelente
 {0} estrelas: {1}|{0} stars: {1}|{0} estrellas: {1}
 Avaliação opcional|Optional rating|Valoración opcional
 Como você se sentiu?|How did you feel?|¿Cómo te sentiste?
+Você pode escolher mais de uma emoção.|You can choose more than one feeling.|Puedes elegir más de una emoción.
 Escolha um sentimento|Choose a feeling|Elige un sentimiento
 Seu voto de personagem favorito|Your favorite character vote|Tu voto al personaje favorito
 Nome do personagem (opcional)|Character name (optional)|Nombre del personaje (opcional)
@@ -1276,6 +1279,9 @@ Nenhum tempo jogado registrado ainda.|No play time recorded yet.|Todavía no hay
 A taxa de conclusão compara jogos concluídos com o total cadastrado, incluindo arquivados.|The completion rate compares completed games with all tracked games, including archived ones.|La tasa de finalización compara los juegos completados con el total registrado, incluidos los archivados.
 Ver todos|View all|Ver todos
 Mostrar menos|Show less|Mostrar menos
+Mostrar todos os filtros|Show all filters|Mostrar todos los filtros
+Mostrar menos filtros|Show fewer filters|Mostrar menos filtros
+Filtros ativos|Active filters|Filtros activos
 Horas|Hours|Horas
 Minutos|Minutes|Minutos
 Exemplo: 4 horas e 50 minutos = 4h50min.|Example: 4 hours and 50 minutes = 4h50min.|Ejemplo: 4 horas y 50 minutos = 4h50min.
@@ -1443,6 +1449,9 @@ Permitir comparação agregada de gostos com amigos|Allow aggregate taste compar
 Identificar meu perfil como crítico autodeclarado|Identify my profile as a self-declared critic|Identificar mi perfil como crítico autodeclarado
 Descobrir pessoas e críticos|Discover people and critics|Descubrir personas y críticos
 Buscar por nome|Search by name|Buscar por nombre
+Buscar personagem ou ator|Search by character or actor|Buscar personaje o actor
+Limpar busca|Clear search|Borrar búsqueda
+Nenhum personagem ou ator encontrado.|No matching characters or actors.|No se encontraron personajes ni actores.
 Crítico autodeclarado|Self-declared critic|Crítico autodeclarado
 Seguir|Follow|Seguir
 Deixar de seguir|Unfollow|Dejar de seguir
@@ -1656,7 +1665,7 @@ Carregando gêneros…|Loading genres…|Cargando géneros…
 Não foi possível carregar os gêneros.|Could not load genres.|No se pudieron cargar los géneros.
 Limpar gêneros|Clear genres|Limpiar géneros
 Títulos que combinam com seus filtros|Titles matching your filters|Títulos que coinciden con tus filtros
-A nota, a emoção e o personagem são opcionais.|Rating, feeling and character are optional.|La nota, la emoción y el personaje son opcionales.
+A nota, as emoções e os personagens favoritos são opcionais.|Rating, feelings and favorite characters are optional.|La nota, las emociones y los personajes favoritos son opcionales.
 Personagem favorito|Favorite character|Personaje favorito
 Filmes revistos|Movies rewatched|Películas vistas de nuevo
 Horas assistidas em filmes|Hours watching movies|Horas viendo películas

@@ -1309,6 +1309,47 @@
 .cast-picker {
   min-width: 0;
 }
+.cast-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+}
+.cast-search > svg {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+.cast-search input[type='search'] {
+  height: 40px;
+  padding-inline: 36px 40px;
+}
+.cast-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.cast-search > button {
+  position: absolute;
+  right: 4px;
+}
+.cast-search-empty {
+  padding: 18px 0;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+.cast-selections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cast-selections button {
+  height: auto;
+  min-height: 36px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .cast-carousel {
   min-width: 0;
   max-width: 100%;
@@ -3343,9 +3384,18 @@ button.cast-card:focus-visible {
   margin: 0 0 24px;
   min-width: 0;
 }
-.overview-status-filter legend {
+.overview-filter-header {
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 10px;
-  font-weight: 600;
+}
+.overview-filter-header button {
+  margin-left: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 40px;
+  white-space: normal;
+  flex-wrap: wrap;
 }
 .overview-status-filter > div {
   display: flex;

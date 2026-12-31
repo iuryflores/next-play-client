@@ -1,5 +1,8 @@
+import type { FavoriteCharacter } from './favorite-characters';
 import PageLoading from './PageLoading';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Search, X } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
   Carousel,
@@ -18,24 +21,52 @@ type Character = {
   character: string;
   photo: string;
 };
+function searchKey(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim().replace(/\s+/g, ' ');
+}
+
 export default function CastPicker({
   target,
-  initial = '',
-  initialCastId = '',
+  initial = [],
   readOnly = false,
 }: {
   target?: CastTarget;
-  initial?: string;
-  initialCastId?: string;
+  initial?: FavoriteCharacter[];
   readOnly?: boolean;
 }) {
-  const [selected, setSelected] = useState(initial);
-  const [selectedId, setSelectedId] = useState(initialCastId);
-  function choose(character: string, id = '') {
-    setSelected(character);
-    setSelectedId(id);
+  const [choices, setChoices] = useState(initial);
+  const selected = readOnly ? initial : choices;
+  function remove(choice: FavoriteCharacter) {
+    setChoices(current => current.filter(entry => entry !== choice));
   }
   const [cast, setCast] = useState<Character[]>([]);
+  const [search, setSearch] = useState('');
+  const searchInput = useRef<HTMLInputElement>(null);
+  function clearSearch() {
+    setSearch('');
+    searchInput.current?.focus({ preventScroll: true });
+  }
+  const term = searchKey(search);
+  const byId = new Map(selected.map(choice => [choice.favoriteCastId, choice]));
+  const byName = new Map(
+    selected.filter(choice => !choice.favoriteCastId).map(choice => [choice.favoriteCharacter, choice]),
+  );
+  // Para votos antigos sem ID, a busca não deve tornar um nome repetido aparentemente único.
+  const nameCounts = new Map<string, number>();
+  if (byName.size) {
+    for (const { character } of cast) {
+      nameCounts.set(character, (nameCounts.get(character) ?? 0) + 1);
+    }
+  }
+  const visibleCast = cast
+    .filter(person => !term || searchKey(person.character).includes(term) || searchKey(person.actor).includes(term))
+    .map(person => ({
+      person,
+      favorite: byId.get(person.id) ??
+        (nameCounts.get(person.character) === 1 ? byName.get(person.character) : undefined),
+    }))
+    // A ordenação estável preserva a ordem do catálogo dentro de cada grupo e não altera os votos.
+    .sort((a, b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite)));
   const [busy, setBusy] = useState(Boolean(target));
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -77,14 +108,14 @@ export default function CastPicker({
   return (
     <fieldset className="cast-picker">
       <legend>
-        {t(readOnly ? 'Elenco' : 'Seu voto de personagem favorito')}
+        {t(readOnly ? 'Elenco' : 'Personagens favoritos')}
       </legend>
-      {!readOnly && (
-        <>
-          <input type="hidden" name="favoriteCharacter" value={selected} />
-          <input type="hidden" name="favoriteCastId" value={selectedId} />
-        </>
-      )}
+      {!readOnly && selected.map(choice => (
+        <span hidden key={choice.favoriteCastId || choice.favoriteCharacter}>
+          <input type="hidden" name="favoriteCharacter" value={choice.favoriteCharacter} />
+          <input type="hidden" name="favoriteCastId" value={choice.favoriteCastId || ''} />
+        </span>
+      ))}
       {busy && <PageLoading compact label={t('Carregando elenco…')} />}
       {error && (
         <p role="alert">
@@ -110,21 +141,50 @@ export default function CastPicker({
         </p>
       )}
       {!!cast.length && (
+        <div className="cast-search">
+          <Search size={16} aria-hidden="true" />
+          <Input
+            ref={searchInput}
+            type="search"
+            autoComplete="off"
+            placeholder={t('Buscar personagem ou ator')}
+            aria-label={t('Buscar personagem ou ator')}
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            onKeyDown={event => {
+              // A busca é instantânea. Enter não deve confirmar a avaliação.
+              if (event.key === 'Enter') event.preventDefault();
+            }}
+          />
+          {search && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('Limpar busca')}
+              onClick={clearSearch}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      )}
+      {!!cast.length && !visibleCast.length && (
+        <p role="status" className="cast-search-empty">
+          {t('Nenhum personagem ou ator encontrado.')}
+        </p>
+      )}
+      {!!visibleCast.length && (
         <Carousel
+          key={term}
           className="cast-carousel"
           opts={{ align: 'start', slidesToScroll: 'auto', loop: false }}
           aria-label={t('Elenco')}
           aria-roledescription={t('Carrossel')}
         >
           <CarouselContent>
-            {cast.map((person) => {
-              const favoriteId = readOnly ? initialCastId : selectedId;
-              const favoriteName = readOnly ? initial : selected;
-              const isFavorite = favoriteId
-                ? favoriteId === person.id
-                : favoriteName === person.character &&
-                  cast.filter((member) => member.character === favoriteName)
-                    .length === 1;
+            {visibleCast.map(({ person, favorite }) => {
+              const isFavorite = Boolean(favorite);
               const content = (
                 <>
                   {person.photo ? (
@@ -144,7 +204,7 @@ export default function CastPicker({
                   <small>{person.actor}</small>
                   {readOnly && isFavorite && (
                     <span className="cast-favorite-label">
-                      ★ {t('Personagem favorito:')}
+                      ★ {t('Personagem favorito')}
                     </span>
                   )}
                 </>
@@ -167,12 +227,15 @@ export default function CastPicker({
                       type="button"
                       className="cast-card"
                       aria-pressed={isFavorite}
-                      onClick={() =>
-                        choose(
-                          selectedId === person.id ? '' : person.character,
-                          selectedId === person.id ? '' : person.id,
-                        )
-                      }
+                      onClick={() => {
+                        if (favorite) return remove(favorite);
+                        setChoices(current => [...current, {
+                          favoriteCharacter: person.character,
+                          favoriteCastId: person.id,
+                        }]);
+                        // Só devolve o foco à busca quando a escolha veio de uma pesquisa.
+                        if (search) clearSearch();
+                      }}
                     >
                       {content}
                     </button>
@@ -195,13 +258,25 @@ export default function CastPicker({
           </div>
         </Carousel>
       )}
-      {!readOnly && selected && (
-        <p>
-          {t('Personagem favorito:')} {selected}{' '}
-          <Button type="button" variant="link" onClick={() => choose('')}>
-            {t('Limpar voto')}
-          </Button>
-        </p>
+      {!readOnly && selected.length > 0 && (
+        <div className="cast-selections" role="group" aria-label={t('Personagens favoritos')}>
+          {selected.map(choice => (
+            <Button
+              key={choice.favoriteCastId || choice.favoriteCharacter}
+              type="button"
+              variant="outline"
+              aria-label={t('Remover {0} dos favoritos', choice.favoriteCharacter)}
+              onClick={() => remove(choice)}
+            >
+              {choice.favoriteCharacter} <span aria-hidden="true">×</span>
+            </Button>
+          ))}
+          {selected.length > 1 && (
+            <Button type="button" variant="link" onClick={() => setChoices([])}>
+              {t('Limpar votos')}
+            </Button>
+          )}
+        </div>
       )}
     </fieldset>
   );

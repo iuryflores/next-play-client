@@ -10,6 +10,8 @@ export type Episode = {
   watchedDateUnknown?: boolean;
   stars?: number;
   feeling?: string;
+  feelings?: string[];
+  favoriteCharacters?: import('./favorite-characters').FavoriteCharacter[];
   favoriteCharacter?: string;
   favoriteCastId?: string;
   votes?: { name: string; count: number }[];

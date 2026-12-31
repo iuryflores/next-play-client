@@ -1,3 +1,4 @@
+import { formFavorites } from './favorite-characters';
 import CastPicker from './CastPicker';
 import WatchDateField from './WatchDateField';
 import BackButton from './BackButton';
@@ -133,10 +134,7 @@ export default function ExploreTitleDetails({
         );
         return;
       }
-      const completedOn = form.get('completedOn'),
-        feeling = form.get('feeling'),
-        favoriteCharacter = form.get('favoriteCharacter'),
-        favoriteCastId = form.get('favoriteCastId');
+      const completedOn = form.get('completedOn');
       const completion = {
         title: current?.title || title.title,
         kind: 'movie',
@@ -149,12 +147,8 @@ export default function ExploreTitleDetails({
               ? completedOn
               : today(),
         stars: Number(form.get('stars') || 0),
-        feeling: typeof feeling === 'string' ? feeling : '',
-        // Nome e referência do elenco permitem validar e preservar também o voto do ator.
-        favoriteCharacter:
-          typeof favoriteCharacter === 'string' ? favoriteCharacter : '',
-        favoriteCastId:
-          typeof favoriteCastId === 'string' ? favoriteCastId : '',
+        feelings: form.getAll('feelings'),
+        favoriteCharacters: formFavorites(form),
       };
       const result = current
         ? await libraryRequest<{ item: LibraryItem }>('PATCH', current.id, {
